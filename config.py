@@ -1,0 +1,12 @@
+QUORA_PATH = 'data/questions.csv'
+
+N_QUERIES_FOR_EXPERIMENT = 1000
+N_CANDIDATES_FROM_BM25 = 50
+
+SBERT_MODEL_NAME = 'paraphrase-multilingual-mpnet-base-v2'
+
+EVAL_RECALL_AT = [1, 5, 10]
+
+LTR_N_ESTIMATORS = 500
+LTR_LEARNING_RATE = 0.05
+LTR_N_SPLITS = 5
