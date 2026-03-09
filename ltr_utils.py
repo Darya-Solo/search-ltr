@@ -108,3 +108,28 @@ class LTRModel:
             ranked_docs = group.sort_values('score', ascending=False)['doc_id'].tolist()
             predictions[query_id] = ranked_docs[:max(config.EVAL_RECALL_AT)]
         return predictions
+
+    def get_raw_scores(self, ltr_dataset_df):
+        """Возвращает усредненные предсказания ансамбля моделей."""
+        X = ltr_dataset_df[self.features]
+        avg_preds = np.mean([model.predict(X) for model in self.models], axis=0)
+        return avg_preds
+
+    def predict_with_threshold(self, ltr_dataset_df, threshold):
+        """
+        Возвращает только те документы, чей скор превышает заданный порог.
+        Если ни один документ не прошел порог, вернется пустой список.
+        """
+        predictions = {q_id: [] for q_id in ltr_dataset_df['query_id'].unique()}
+
+        avg_preds = self.get_raw_scores(ltr_dataset_df)
+        dataset_with_scores = ltr_dataset_df.assign(score=avg_preds)
+
+        grouped_data = dataset_with_scores.groupby('query_id')
+        for query_id, group in grouped_data:
+            valid_docs = group[group['score'] >= threshold]
+
+            ranked_docs = valid_docs.sort_values('score', ascending=False)['doc_id'].tolist()
+            predictions[query_id] = ranked_docs
+
+        return predictions
